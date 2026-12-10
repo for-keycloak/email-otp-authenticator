@@ -2,7 +2,7 @@ package ch.jacem.for_keycloak.email_otp_authenticator.helpers;
 
 /**
  * Helper for formatting trust duration in the UI.
- * Converts days to appropriate units (days, weeks, months, years).
+ * Converts hours or days to appropriate units (hours, days, weeks, months, years).
  */
 public class TrustDurationInfo {
 
@@ -36,6 +36,24 @@ public class TrustDurationInfo {
     private static String capitalize(String s) {
         if (s == null || s.isEmpty()) return s;
         return Character.toUpperCase(s.charAt(0)) + s.substring(1);
+    }
+
+    /**
+     * Create from hours, falling back to days when the duration is a whole number of days.
+     *
+     * @param hours Number of hours (0 = permanent)
+     * @return TrustDurationInfo or null if permanent
+     */
+    public static TrustDurationInfo fromHours(int hours) {
+        if (hours == 0) {
+            return null;
+        }
+
+        if (hours % 24 == 0) {
+            return fromDays(hours / 24);
+        }
+
+        return new TrustDurationInfo(hours, "hour");
     }
 
     /**

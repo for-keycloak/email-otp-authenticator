@@ -36,7 +36,8 @@ The authenticator provides the following configuration options:
 ### Device Trust Settings
 
 - **Enable Device Trust**: If enabled, users can opt-in to trust their device via a checkbox on the OTP form (default: `false`)
-- **Device Trust Duration (days)**: The number of days a device remains trusted. Set to `0` for permanent trust (default: `365` = 1 year)
+- **Device Trust Duration**: How long a device remains trusted, in the unit below. Set to `0` for permanent trust (default: `365` = 1 year)
+- **Device Trust Duration Unit**: `days` or `hours`, for durations shorter than a day such as a working day of `8` hours (default: `days`)
 
 ### Trust Behavior Settings
 

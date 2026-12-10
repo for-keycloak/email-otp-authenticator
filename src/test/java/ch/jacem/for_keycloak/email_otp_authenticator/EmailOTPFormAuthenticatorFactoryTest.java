@@ -2,6 +2,7 @@ package ch.jacem.for_keycloak.email_otp_authenticator;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -126,7 +127,7 @@ class EmailOTPFormAuthenticatorFactoryTest {
         void hasExpectedConfigCount() {
             List<ProviderConfigProperty> props = factory.getConfigProperties();
 
-            assertEquals(13, props.size());
+            assertEquals(14, props.size());
         }
 
         @Test
@@ -220,6 +221,18 @@ class EmailOTPFormAuthenticatorFactoryTest {
         }
 
         @Test
+        @DisplayName("includes device-trust-duration-unit property with days and hours")
+        void includesDeviceTrustDurationUnitProperty() {
+            ProviderConfigProperty property = factory.getConfigProperties().stream()
+                .filter(p -> "device-trust-duration-unit".equals(p.getName()))
+                .findFirst()
+                .orElseThrow();
+
+            assertEquals(ProviderConfigProperty.LIST_TYPE, property.getType());
+            assertEquals(Arrays.asList("days", "hours"), property.getOptions());
+        }
+
+        @Test
         @DisplayName("includes trust-only-when-sole property")
         void includesTrustOnlyWhenSoleProperty() {
             assertTrue(hasPropertyWithName("trust-only-when-sole"));
@@ -281,6 +294,12 @@ class EmailOTPFormAuthenticatorFactoryTest {
         @DisplayName("default device trust duration is 365 days")
         void defaultDeviceTrustDuration() {
             assertEquals(365, EmailOTPFormAuthenticatorFactory.SETTINGS_DEFAULT_VALUE_DEVICE_TRUST_DURATION);
+        }
+
+        @Test
+        @DisplayName("device trust duration unit is days by default")
+        void defaultDeviceTrustDurationUnit() {
+            assertEquals("days", EmailOTPFormAuthenticatorFactory.SETTINGS_DEFAULT_VALUE_DEVICE_TRUST_DURATION_UNIT);
         }
 
         @Test

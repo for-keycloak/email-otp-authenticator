@@ -47,6 +47,8 @@ class TranslationsTest {
             "dontAskForCodePermanently",
             "dontAskForCodeFor",
             // Time units (minimum: One and Many forms)
+            "unitHourOne",
+            "unitHourMany",
             "unitDayOne",
             "unitDayMany",
             "unitWeekOne",

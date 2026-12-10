@@ -38,6 +38,10 @@ public class EmailOTPFormAuthenticatorFactory implements AuthenticatorFactory {
     public static final boolean SETTINGS_DEFAULT_VALUE_DEVICE_TRUST_ENABLED = false;
     public static final String SETTINGS_KEY_DEVICE_TRUST_DURATION = "device-trust-duration";
     public static final int SETTINGS_DEFAULT_VALUE_DEVICE_TRUST_DURATION = 365; // 365 days (1 year)
+    public static final String SETTINGS_KEY_DEVICE_TRUST_DURATION_UNIT = "device-trust-duration-unit";
+    public static final String DEVICE_TRUST_DURATION_UNIT_DAYS = "days";
+    public static final String DEVICE_TRUST_DURATION_UNIT_HOURS = "hours";
+    public static final String SETTINGS_DEFAULT_VALUE_DEVICE_TRUST_DURATION_UNIT = DEVICE_TRUST_DURATION_UNIT_DAYS;
 
     // Trust behavior settings
     public static final String SETTINGS_KEY_TRUST_ONLY_WHEN_SOLE = "trust-only-when-sole";
@@ -102,6 +106,18 @@ public class EmailOTPFormAuthenticatorFactory implements AuthenticatorFactory {
     @Override
     public String getHelpText() {
         return "Validates a OTP sent over email on a separate OTP form.";
+    }
+
+    private static ProviderConfigProperty deviceTrustDurationUnitProperty() {
+        ProviderConfigProperty property = new ProviderConfigProperty(
+            SETTINGS_KEY_DEVICE_TRUST_DURATION_UNIT,
+            "Device Trust Duration Unit",
+            "The unit of the Device Trust Duration: days or hours (Default: days).",
+            ProviderConfigProperty.LIST_TYPE,
+            SETTINGS_DEFAULT_VALUE_DEVICE_TRUST_DURATION_UNIT
+        );
+        property.setOptions(Arrays.asList(DEVICE_TRUST_DURATION_UNIT_DAYS, DEVICE_TRUST_DURATION_UNIT_HOURS));
+        return property;
     }
 
     @Override
@@ -169,11 +185,12 @@ public class EmailOTPFormAuthenticatorFactory implements AuthenticatorFactory {
             ),
             new ProviderConfigProperty(
                 SETTINGS_KEY_DEVICE_TRUST_DURATION,
-                "Device Trust Duration (days)",
-                "The number of days a device remains trusted. Set to 0 for permanent trust (Default: 365 = 1 year).",
+                "Device Trust Duration",
+                "How long a device remains trusted, in the Device Trust Duration Unit. Set to 0 for permanent trust (Default: 365 days = 1 year).",
                 ProviderConfigProperty.STRING_TYPE,
                 String.valueOf(SETTINGS_DEFAULT_VALUE_DEVICE_TRUST_DURATION)
             ),
+            deviceTrustDurationUnitProperty(),
             // Trust behavior settings
             new ProviderConfigProperty(
                 SETTINGS_KEY_TRUST_ONLY_WHEN_SOLE,

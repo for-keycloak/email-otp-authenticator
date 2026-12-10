@@ -123,7 +123,7 @@ public class ConfigHelper {
         return ConfigHelper.isDeviceTrustEnabled(context.getAuthenticatorConfig());
     }
 
-    public static int getDeviceTrustDurationDays(AuthenticatorConfigModel config) {
+    public static int getDeviceTrustDuration(AuthenticatorConfigModel config) {
         return ConfigHelper.getConfigIntValue(
             config,
             EmailOTPFormAuthenticatorFactory.SETTINGS_KEY_DEVICE_TRUST_DURATION,
@@ -131,20 +131,41 @@ public class ConfigHelper {
         );
     }
 
-    public static int getDeviceTrustDurationDays(AuthenticationFlowContext context) {
-        return ConfigHelper.getDeviceTrustDurationDays(context.getAuthenticatorConfig());
+    public static int getDeviceTrustDuration(AuthenticationFlowContext context) {
+        return ConfigHelper.getDeviceTrustDuration(context.getAuthenticatorConfig());
+    }
+
+    /**
+     * Whether the device trust duration is expressed in hours rather than days.
+     * Any value other than "hours" keeps the historical unit, days.
+     */
+    public static boolean isDeviceTrustDurationInHours(AuthenticatorConfigModel config) {
+        String unit = ConfigHelper.getConfigStringValue(
+            config,
+            EmailOTPFormAuthenticatorFactory.SETTINGS_KEY_DEVICE_TRUST_DURATION_UNIT,
+            EmailOTPFormAuthenticatorFactory.SETTINGS_DEFAULT_VALUE_DEVICE_TRUST_DURATION_UNIT
+        );
+        return EmailOTPFormAuthenticatorFactory.DEVICE_TRUST_DURATION_UNIT_HOURS.equals(unit.trim());
+    }
+
+    public static boolean isDeviceTrustDurationInHours(AuthenticationFlowContext context) {
+        return ConfigHelper.isDeviceTrustDurationInHours(context.getAuthenticatorConfig());
     }
 
     /**
      * Get device trust duration in seconds.
      * Returns 0 if permanent (never expires).
      */
-    public static long getDeviceTrustDurationSeconds(AuthenticationFlowContext context) {
-        int days = getDeviceTrustDurationDays(context);
-        if (days == 0) {
+    public static long getDeviceTrustDurationSeconds(AuthenticatorConfigModel config) {
+        int duration = getDeviceTrustDuration(config);
+        if (duration == 0) {
             return 0; // permanent
         }
-        return days * 86400L; // days to seconds
+        return duration * (isDeviceTrustDurationInHours(config) ? 3600L : 86400L);
+    }
+
+    public static long getDeviceTrustDurationSeconds(AuthenticationFlowContext context) {
+        return ConfigHelper.getDeviceTrustDurationSeconds(context.getAuthenticatorConfig());
     }
 
     // Trust behavior settings
