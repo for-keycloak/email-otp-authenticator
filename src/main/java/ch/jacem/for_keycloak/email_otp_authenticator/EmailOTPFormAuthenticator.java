@@ -641,12 +641,14 @@ public class EmailOTPFormAuthenticator extends AbstractUsernameFormAuthenticator
         form.setAttribute("deviceTrustEnabled", deviceTrustEnabled);
 
         if (deviceTrustEnabled) {
-            int trustDays = ConfigHelper.getDeviceTrustDurationDays(context);
-            boolean permanent = (trustDays == 0);
+            int trustDuration = ConfigHelper.getDeviceTrustDuration(context);
+            boolean permanent = (trustDuration == 0);
             form.setAttribute("deviceTrustPermanent", permanent);
 
             if (!permanent) {
-                TrustDurationInfo durationInfo = TrustDurationInfo.fromDays(trustDays);
+                TrustDurationInfo durationInfo = ConfigHelper.isDeviceTrustDurationInHours(context)
+                    ? TrustDurationInfo.fromHours(trustDuration)
+                    : TrustDurationInfo.fromDays(trustDuration);
                 if (durationInfo != null) {
                     String lang = context.getSession().getContext().resolveLocale(context.getUser()).getLanguage();
                     form.setAttribute("trustDurationValue", durationInfo.getValue());

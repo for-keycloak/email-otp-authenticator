@@ -138,6 +138,60 @@ class TrustDurationInfoTest {
     }
 
     @Nested
+    @DisplayName("fromHours")
+    class FromHours {
+
+        @Test
+        @DisplayName("0 hours returns null (permanent)")
+        void zeroHoursReturnsNull() {
+            assertNull(TrustDurationInfo.fromHours(0));
+        }
+
+        @Test
+        @DisplayName("8 hours stays in hours")
+        void eightHoursStaysInHours() {
+            TrustDurationInfo info = TrustDurationInfo.fromHours(8);
+
+            assertEquals(8, info.getValue());
+            assertEquals("hour", info.getUnit());
+        }
+
+        @Test
+        @DisplayName("36 hours stays in hours")
+        void partialDaysStayInHours() {
+            TrustDurationInfo info = TrustDurationInfo.fromHours(36);
+
+            assertEquals(36, info.getValue());
+            assertEquals("hour", info.getUnit());
+        }
+
+        @Test
+        @DisplayName("48 hours becomes 2 days")
+        void wholeDaysBecomeDays() {
+            TrustDurationInfo info = TrustDurationInfo.fromHours(48);
+
+            assertEquals(2, info.getValue());
+            assertEquals("day", info.getUnit());
+        }
+
+        @Test
+        @DisplayName("168 hours becomes 1 week")
+        void wholeWeekBecomesWeek() {
+            TrustDurationInfo info = TrustDurationInfo.fromHours(168);
+
+            assertEquals(1, info.getValue());
+            assertEquals("week", info.getUnit());
+        }
+
+        @Test
+        @DisplayName("hour unit uses the unitHour message keys")
+        void hourMessageKey() {
+            assertEquals("unitHourOne", TrustDurationInfo.fromHours(1).getUnitMessageKey("en"));
+            assertEquals("unitHourMany", TrustDurationInfo.fromHours(8).getUnitMessageKey("en"));
+        }
+    }
+
+    @Nested
     @DisplayName("getUnitMessageKey")
     class GetUnitMessageKey {
 
