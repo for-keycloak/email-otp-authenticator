@@ -459,4 +459,59 @@ class ConfigHelperTest {
             assertEquals(900, ConfigHelper.getIssuanceLimitWindowSeconds(config));
         }
     }
+
+    @Nested
+    @DisplayName("device trust duration")
+    class DeviceTrustDuration {
+
+        @Test
+        @DisplayName("defaults to 365 days")
+        void defaultsTo365Days() {
+            when(config.getConfig()).thenReturn(configMap);
+
+            assertFalse(ConfigHelper.isDeviceTrustDurationInHours(config));
+            assertEquals(365 * 86400L, ConfigHelper.getDeviceTrustDurationSeconds(config));
+        }
+
+        @Test
+        @DisplayName("counts in days when the unit is days")
+        void countsInDays() {
+            configMap.put("device-trust-duration", "30");
+            configMap.put("device-trust-duration-unit", "days");
+            when(config.getConfig()).thenReturn(configMap);
+
+            assertEquals(30 * 86400L, ConfigHelper.getDeviceTrustDurationSeconds(config));
+        }
+
+        @Test
+        @DisplayName("counts in hours when the unit is hours")
+        void countsInHours() {
+            configMap.put("device-trust-duration", "8");
+            configMap.put("device-trust-duration-unit", "hours");
+            when(config.getConfig()).thenReturn(configMap);
+
+            assertTrue(ConfigHelper.isDeviceTrustDurationInHours(config));
+            assertEquals(8 * 3600L, ConfigHelper.getDeviceTrustDurationSeconds(config));
+        }
+
+        @Test
+        @DisplayName("0 stays permanent whatever the unit")
+        void zeroIsPermanent() {
+            configMap.put("device-trust-duration", "0");
+            configMap.put("device-trust-duration-unit", "hours");
+            when(config.getConfig()).thenReturn(configMap);
+
+            assertEquals(0L, ConfigHelper.getDeviceTrustDurationSeconds(config));
+        }
+
+        @Test
+        @DisplayName("an unknown unit falls back to days")
+        void unknownUnitFallsBackToDays() {
+            configMap.put("device-trust-duration", "2");
+            configMap.put("device-trust-duration-unit", "weeks");
+            when(config.getConfig()).thenReturn(configMap);
+
+            assertEquals(2 * 86400L, ConfigHelper.getDeviceTrustDurationSeconds(config));
+        }
+    }
 }
