@@ -15,6 +15,10 @@ concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Google's Maven Central mirror, see the file
+  MAVEN_ARGS: -s .github/maven-settings.xml
+
 jobs:
   unit:
     runs-on: ubuntu-latest
@@ -50,8 +54,13 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'maven'
-          cache-dependency-path: 'pom.xml'
+
+      # One cache per Keycloak version: each pulls a different dependency tree
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-keycloak-${{ matrix.keycloak_version }}-${{ hashFiles('pom.xml') }}
+          restore-keys: maven-keycloak-${{ matrix.keycloak_version }}-
 
       - name: Build JAR for Keycloak ${{ matrix.keycloak_version }}
         run: mvn -B clean package -P keycloak-${{ matrix.keycloak_version }}
