@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.9.0](https://github.com/for-keycloak/email-otp-authenticator/compare/v1.8.1...v1.9.0) (2026-12-20)
+
+
+### Features
+
+* **trust:** allow device trust duration in hours ([3728ca9](https://github.com/for-keycloak/email-otp-authenticator/commit/3728ca9788641eea7496a16510689e6618bb9960))
+
+
+### Dependencies
+
+* bump the minor-versions group across 1 directory with 2 updates ([fd11725](https://github.com/for-keycloak/email-otp-authenticator/commit/fd1172529d2b27a6b6d4f4db0dcd259fbe13e7b9))
+* bump the minor-versions group with 9 updates ([e6e1d06](https://github.com/for-keycloak/email-otp-authenticator/commit/e6e1d068bef04765b4c59632e79dcb0b9eadb481))
+* **keycloak:** bump 26.8.1 -&gt; 26.8.3 ([07b79a9](https://github.com/for-keycloak/email-otp-authenticator/commit/07b79a948a8e42179099f4f49f718643eddee3f9))
+
+
+### Continuous Integration
+
+* **maven:** cache dependencies per Keycloak version and use Google's Maven Central mirror ([38a3a0e](https://github.com/for-keycloak/email-otp-authenticator/commit/38a3a0e3250804404c65a30c6e6b3067592d9bfe))
+
 ## [1.8.1](https://github.com/for-keycloak/email-otp-authenticator/compare/v1.8.0...v1.8.1) (2026-10-14)
 
 
