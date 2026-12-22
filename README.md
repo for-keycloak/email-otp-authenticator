@@ -229,6 +229,15 @@ The authenticator is built and tested with multiple Keycloak versions:
 
 While the builds differ slightly for each version, the core functionality remains the same. The version-specific builds ensure compatibility and proper integration with each Keycloak release.
 
+To update the Keycloak versions (for example to finish a Dependabot bump):
+
+- `just bump-keycloak-all`: move every supported minor to its latest patch, or only one with `just bump-keycloak-minor <minor>`
+- `just bump-keycloak <old> <new>`: replace one exact version
+- `just add-keycloak <new>`: add a new minor or major next to the existing ones and make it the default
+- `just remove-keycloak <version>`: drop a version
+
+CI fails while version references disagree with the `pom.xml` build profiles.
+
 
 ## Known Limitations
 

@@ -51,6 +51,31 @@ versions:
     @echo "- 26.4.7"
     @echo "- 26.3.5"
 
+# Replace a Keycloak version everywhere it is referenced (e.g. to finish a Dependabot bump)
+bump-keycloak OLD NEW:
+    perl -pi -e 's/\b\Q{{OLD}}\E\b/{{NEW}}/g' pom.xml justfile README.md docker-compose.yaml tests/e2e/docker-compose.yaml .github/workflows/tests.yaml .github/workflows/release.yaml
+    .github/scripts/check-keycloak-versions.sh
+
+# Make a Keycloak version the default, adding its build first if it is new (e.g. to finish a Dependabot minor bump)
+add-keycloak NEW:
+    .github/scripts/add-keycloak-version.sh {{NEW}}
+
+# Bump one supported minor to its latest patch (e.g. 26.8)
+bump-keycloak-minor MINOR:
+    .github/scripts/bump-keycloak-minors.sh {{MINOR}}
+
+# Bump every supported minor to its latest patch
+bump-keycloak-all:
+    .github/scripts/bump-keycloak-minors.sh
+
+# Drop a supported Keycloak version
+remove-keycloak VERSION:
+    .github/scripts/remove-keycloak-version.sh {{VERSION}}
+
+# Check that every Keycloak version reference matches the pom.xml build profiles
+check-keycloak:
+    .github/scripts/check-keycloak-versions.sh
+
 # Run E2E tests (optionally specify a file pattern, requires test-e2e-setup if FILE is provided)
 test-e2e KC_VERSION="26.8.3" FILE="": (build-version KC_VERSION)
     #!/usr/bin/env bash
