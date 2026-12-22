@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.9.1](https://github.com/for-keycloak/email-otp-authenticator/compare/v1.9.0...v1.9.1) (2026-12-22)
+
+
+### Dependencies
+
+* **keycloak:** bump 26.8.3 -&gt; 26.8.4 ([fd51d57](https://github.com/for-keycloak/email-otp-authenticator/commit/fd51d57c8103c71662d717182a0c791f62cdfe1f))
+
+
+### Continuous Integration
+
+* **keycloak:** check version references are in sync, add recipes to bump, add and remove versions ([78a989f](https://github.com/for-keycloak/email-otp-authenticator/commit/78a989fea96def54897a5d67eb06f28cb52eb1a4))
+
 ## [1.9.0](https://github.com/for-keycloak/email-otp-authenticator/compare/v1.8.1...v1.9.0) (2026-12-20)
 
 
