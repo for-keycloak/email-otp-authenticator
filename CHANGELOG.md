@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.9.2](https://github.com/for-keycloak/email-otp-authenticator/compare/v1.9.1...v1.9.2) (2026-12-23)
+
+
+### Dependencies
+
+* bump postgres from 18.6 to 18.7 in the minor-versions group ([c4a4652](https://github.com/for-keycloak/email-otp-authenticator/commit/c4a4652b088f9784a55e8fff45c8fa458cf7c02c))
+* bump the minor-versions group across 1 directory with 2 updates ([1566a45](https://github.com/for-keycloak/email-otp-authenticator/commit/1566a456ecaf679aa5217b775c60422946262034))
+
 ## [1.9.1](https://github.com/for-keycloak/email-otp-authenticator/compare/v1.9.0...v1.9.1) (2026-12-22)
 
 
