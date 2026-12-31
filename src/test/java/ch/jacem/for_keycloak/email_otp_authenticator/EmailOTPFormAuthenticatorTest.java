@@ -645,6 +645,7 @@ class EmailOTPFormAuthenticatorTest {
         private void givenCurrentCodeCreatedSecondsAgo(long secondsAgo) {
             notes.put(EmailOTPFormAuthenticator.AUTH_NOTE_OTP_KEY, CURRENT_OTP);
             notes.put(EmailOTPFormAuthenticator.AUTH_NOTE_OTP_CREATED_AT, String.valueOf(now() - secondsAgo));
+            notes.put(EmailOTPFormAuthenticator.AUTH_NOTE_OTP_EMAIL, "user@test.local");
         }
 
         private void givenResendRequested() {
@@ -1003,6 +1004,59 @@ class EmailOTPFormAuthenticatorTest {
             verify(form).setError(EmailOTPFormAuthenticator.ISSUANCE_LIMIT_MESSAGE_KEY);
             verify(context).challenge(any());
             verifyNoBruteForceFailure();
+        }
+
+        @Test
+        @DisplayName("a sent code is stored with the address it was sent to")
+        void codeIsStoredWithItsRecipient() {
+            authenticator.authenticate(context);
+
+            assertEquals("user@test.local", notes.get(EmailOTPFormAuthenticator.AUTH_NOTE_OTP_EMAIL));
+        }
+
+        @Test
+        @DisplayName("a code sent to a previous address neither signs in nor verifies the new address; a new code is sent")
+        void codeForPreviousEmailIsRefused() throws Exception {
+            givenCurrentCodeCreatedSecondsAgo(10);
+            when(user.getEmail()).thenReturn("changed@test.local");
+            lenient().when(authSession.getAuthenticatedUser()).thenReturn(user);
+            formParams.add(EmailOTPFormAuthenticator.OTP_FORM_CODE_INPUT_NAME, CURRENT_OTP);
+
+            authenticator.action(context);
+
+            verify(user, never()).setEmailVerified(anyBoolean());
+            verify(context, never()).success(any());
+            verify(emailProvider).send(anyString(), anyString(), anyMap());
+            verify(form).addError(argThat(m -> "errorExpiredEmailOtp".equals(m.getMessage())));
+            assertNotEquals(CURRENT_OTP, notes.get(EmailOTPFormAuthenticator.AUTH_NOTE_OTP_KEY));
+            assertEquals("changed@test.local", notes.get(EmailOTPFormAuthenticator.AUTH_NOTE_OTP_EMAIL));
+        }
+
+        @Test
+        @DisplayName("re-rendering the form after the address changed sends a new code to the new address")
+        void codeForPreviousEmailIsReplacedOnAuthenticate() throws Exception {
+            givenCurrentCodeCreatedSecondsAgo(10);
+            when(user.getEmail()).thenReturn("changed@test.local");
+
+            authenticator.authenticate(context);
+
+            verify(emailProvider).send(anyString(), anyString(), anyMap());
+            assertNotEquals(CURRENT_OTP, notes.get(EmailOTPFormAuthenticator.AUTH_NOTE_OTP_KEY));
+            assertEquals("changed@test.local", notes.get(EmailOTPFormAuthenticator.AUTH_NOTE_OTP_EMAIL));
+        }
+
+        @Test
+        @DisplayName("a code for an unchanged address still verifies it")
+        void codeForCurrentEmailVerifiesIt() {
+            givenCurrentCodeCreatedSecondsAgo(10);
+            formParams.add(EmailOTPFormAuthenticator.OTP_FORM_CODE_INPUT_NAME, CURRENT_OTP);
+            when(authSession.getAuthenticatedUser()).thenReturn(user);
+            when(user.isEmailVerified()).thenReturn(false);
+
+            authenticator.action(context);
+
+            verify(user).setEmailVerified(true);
+            verify(context).success(OTPCredentialModel.TYPE);
         }
 
         @Test

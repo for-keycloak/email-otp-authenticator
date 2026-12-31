@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.keycloak.authentication.AuthenticationFlowContext;
@@ -52,6 +53,7 @@ public class EmailOTPFormAuthenticator extends AbstractUsernameFormAuthenticator
 {
     public static final String AUTH_NOTE_OTP_KEY = "for-kc-email-otp-key";
     public static final String AUTH_NOTE_OTP_CREATED_AT = "for-kc-email-otp-created-at";
+    public static final String AUTH_NOTE_OTP_EMAIL = "for-kc-email-otp-email";
 
     public static final String OTP_FORM_TEMPLATE_NAME = "login-email-otp.ftl";
     public static final String OTP_FORM_CODE_INPUT_NAME = "email-otp";
@@ -181,8 +183,8 @@ public class EmailOTPFormAuthenticator extends AbstractUsernameFormAuthenticator
             return;
         }
 
-        // Check if the OTP is expired
-        if (this.isOtpExpired(context)) {
+        // Check if the OTP is expired, or was sent to an address the user no longer has
+        if (this.isOtpExpired(context) || this.isOtpForAnotherEmail(context)) {
             // In this case, we generate a new OTP
             boolean issued = this.generateOtp(context, true);
             if (!issued) {
@@ -712,9 +714,10 @@ public class EmailOTPFormAuthenticator extends AbstractUsernameFormAuthenticator
      *         any existing code is then left untouched
      */
     private boolean generateOtp(AuthenticationFlowContext context, boolean forceRegenerate) {
-        // If the OTP is already set in the auth session and we are not forcing a regeneration, keep it
+        // If the OTP is already set in the auth session and we are not forcing a regeneration, keep it,
+        // unless it was sent to an address the user no longer has
         String existingOtp = context.getAuthenticationSession().getAuthNote(AUTH_NOTE_OTP_KEY);
-        if (!forceRegenerate && existingOtp != null && !existingOtp.isEmpty() && !this.isOtpExpired(context)) {
+        if (!forceRegenerate && existingOtp != null && !existingOtp.isEmpty() && !this.isOtpExpired(context) && !this.isOtpForAnotherEmail(context)) {
             return true;
         }
 
@@ -750,6 +753,7 @@ public class EmailOTPFormAuthenticator extends AbstractUsernameFormAuthenticator
 
         context.getAuthenticationSession().setAuthNote(AUTH_NOTE_OTP_CREATED_AT, String.valueOf(System.currentTimeMillis() / 1000));
         context.getAuthenticationSession().setAuthNote(AUTH_NOTE_OTP_KEY, otp);
+        context.getAuthenticationSession().setAuthNote(AUTH_NOTE_OTP_EMAIL, user.getEmail());
 
         if (!this.sendGeneratedOtp(context) && issuanceSlot != null) {
             // Nothing reached the user, so give the slot back
@@ -931,6 +935,17 @@ public class EmailOTPFormAuthenticator extends AbstractUsernameFormAuthenticator
     static String resendCooldownMessageKey(long seconds, String lang) {
         int n = (int) Math.min(seconds, Integer.MAX_VALUE);
         return RESEND_COOLDOWN_MESSAGE_KEY_PREFIX + PluralRules.getCategory(n, lang);
+    }
+
+    /**
+     * Whether the current code was sent to an address other than the user's current one. Such a code
+     * proves nothing about the current address, so it must neither sign the user in nor verify it.
+     */
+    private boolean isOtpForAnotherEmail(AuthenticationFlowContext context) {
+        return !Objects.equals(
+            context.getAuthenticationSession().getAuthNote(AUTH_NOTE_OTP_EMAIL),
+            context.getUser().getEmail()
+        );
     }
 
     private boolean isOtpExpired(AuthenticationFlowContext context) {
