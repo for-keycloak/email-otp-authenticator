@@ -801,6 +801,9 @@ public class EmailOTPFormAuthenticator extends AbstractUsernameFormAuthenticator
             // Expose the realm so templates can read realm-level attributes
             // (mirrors what login templates have access to).
             attributes.put("realm", context.getRealm());
+            // Expose the client being logged into, so the email can tell the recipient
+            // which application the code is for (mirrors the login templates' `client`).
+            attributes.put("client", context.getAuthenticationSession().getClient());
 
             context.getSession()
                 .getProvider(EmailTemplateProvider.class)
