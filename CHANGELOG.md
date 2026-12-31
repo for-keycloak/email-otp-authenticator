@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.4](https://github.com/for-keycloak/email-otp-authenticator/compare/v1.9.3...v1.9.4) (2026-12-31)
+
+
+### Bug Fixes
+
+* **authenticator:** bind the emailed code to the address it was sent to ([bf2034a](https://github.com/for-keycloak/email-otp-authenticator/commit/bf2034a3cb53a5ee28b25d8dd1ad413f040ec69e))
+
 ## [1.9.3](https://github.com/for-keycloak/email-otp-authenticator/compare/v1.9.2...v1.9.3) (2026-12-31)
 
 
