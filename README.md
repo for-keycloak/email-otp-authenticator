@@ -132,6 +132,7 @@ The FreeMarker model exposes the following variables on top of what Keycloak add
 | `ttl` | `int` | Code lifetime in seconds |
 | `ttlMinutes` | `int` | Code lifetime in minutes (`ttl / 60`) |
 | `realm` | `RealmModel` | The current realm. Useful to read realm-level attributes for branding (e.g., `${realm.attributes['_brandPrimary']!'#000'}`), mirroring what login templates have access to. |
+| `client` | `ClientModel` | The client being logged into. Useful to tell the recipient which application the code is for (e.g., `${(client.name)!client.clientId}`), mirroring what login templates have access to. |
 
 
 ## Customizing the OTP entry form

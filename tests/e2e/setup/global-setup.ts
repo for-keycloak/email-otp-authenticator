@@ -22,6 +22,7 @@ export default async function globalSetup() {
     await setupI18nRealm();
     await setupBruteForceRealm();
     await setupIssuanceLimitsRealm();
+    await setupClientInEmailRealm();
   } finally {
     await closeBrowser();
   }
@@ -104,6 +105,30 @@ async function setupAlternativeRealm() {
   await setupTotpViaUI(realmName, 'user-both-options', TEST_PASSWORD);
 
   await setupAlternativeFlow(realmName);
+}
+
+async function setupClientInEmailRealm() {
+  const realmName = 'test-client-in-email';
+
+  if (await keycloakAdmin.realmExists(realmName)) {
+    await keycloakAdmin.deleteRealm(realmName);
+  }
+
+  // The email theme prints the `client` exposed to the OTP email template
+  await keycloakAdmin.createRealm(realmName, { emailTheme: 'client-in-email' });
+  await keycloakAdmin.configureSmtp(realmName);
+  await keycloakAdmin.createTestClient(realmName);
+  await keycloakAdmin.createRole(realmName, OTP_ROLE);
+
+  const userId = await keycloakAdmin.createUser(
+    realmName,
+    'client-user',
+    'client-user@test.local',
+    TEST_PASSWORD
+  );
+  await keycloakAdmin.assignRoleToUser(realmName, userId, OTP_ROLE);
+
+  await setupRequiredFlow(realmName);
 }
 
 async function setupRequiredFlow(realmName: string) {

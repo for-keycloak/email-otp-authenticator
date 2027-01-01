@@ -737,6 +737,24 @@ class EmailOTPFormAuthenticatorTest {
         }
 
         @Test
+        @DisplayName("the OTP email exposes the client being logged into to the template")
+        @SuppressWarnings("unchecked")
+        void otpEmailExposesClient() throws Exception {
+            org.keycloak.models.ClientModel client = mock(org.keycloak.models.ClientModel.class);
+            when(authSession.getClient()).thenReturn(client);
+            configMap.put(EmailOTPFormAuthenticatorFactory.SETTINGS_KEY_RESEND_COOLDOWN, "60");
+            givenCurrentCodeCreatedSecondsAgo(61);
+            when(singleUseObjects.putIfAbsent(anyString(), anyLong())).thenReturn(true);
+            givenResendRequested();
+
+            authenticator.action(context);
+
+            org.mockito.ArgumentCaptor<Map<String, Object>> attributes = org.mockito.ArgumentCaptor.forClass(Map.class);
+            verify(emailProvider).send(anyString(), anyString(), attributes.capture());
+            assertSame(client, attributes.getValue().get("client"));
+        }
+
+        @Test
         @DisplayName("resend of an expired code is not held back by a cooldown longer than the code lifetime")
         void resendOfExpiredCodeIgnoresCooldown() throws Exception {
             configMap.put(EmailOTPFormAuthenticatorFactory.SETTINGS_KEY_RESEND_COOLDOWN, "600");

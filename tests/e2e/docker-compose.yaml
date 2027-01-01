@@ -36,6 +36,7 @@ services:
       - "8080:8080"
     volumes:
       - ../../target/email-otp-authenticator-dev-kc-${KC_VERSION:-26.8.4}.jar:/opt/keycloak/providers/email-otp-authenticator.jar
+      - ./themes/client-in-email:/opt/keycloak/themes/client-in-email:ro
     command: start-dev
     depends_on:
       postgres:
